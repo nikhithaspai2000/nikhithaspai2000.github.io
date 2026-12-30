@@ -604,12 +604,43 @@
   @media (min-width: 640px) {
     .testimonial-column.hide-mobile { display: block; }
   }
-  .testimonial-column.mobile-only {
-    display: block;
-  }
+  /* Phone layout: a plain vertical stack of cards (rows), no auto-motion.
+     Every recommendation is shown. Desktop keeps the
+     three marquee columns. */
+  .tm-mobile { display: block; min-width: 0; }
   @media (min-width: 640px) {
-    .testimonial-column.mobile-only { display: none; }
+    .tm-mobile { display: none; }
   }
+  .tm-list .testimonial-card {
+    margin-bottom: 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.04);
+  }
+  .tm-list .testimonial-avatar { width: 44px; height: 44px; font-size: 14px; }
+  .tm-list .testimonial-name { font-size: 16px; line-height: 1.25; }
+  .tm-list .testimonial-title { font-size: 13px; line-height: 1.35; color: rgba(255,255,255,0.6); }
+  .tm-list .testimonial-quote { font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.9); }
+  .tm-list .testimonial-stars { font-size: 15px; }
+  .tm-more-wrap { margin-top: 8px; display: flex; justify-content: center; }
+  .tm-more {
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tm-more:active { background: rgba(255,255,255,0.15); }
+  .tm-more svg { transition: transform 0.2s ease; }
+  .tm-more[aria-expanded="true"] svg { transform: rotate(180deg); }
   .testimonial-fade {
     pointer-events: none;
     position: absolute;
@@ -1551,13 +1582,18 @@ I've coordinated cross-functional teams and external partners, managed timelines
         Below 640px the grid collapses to one column. Columns 2/3 are
         `hide-mobile`, so leaving column 1 unhidden here would silently
         drop everyone in columns 2/3 from mobile. Instead mobile gets its
-        own single marquee carrying every recommendation (mobile-only),
-        and all three desktop columns are hidden below 640px.
+        own stacked list carrying every recommendation (a marquee
+        was too hard to read on a phone), and all three desktop columns
+        are hidden below 640px.
       -->
-      <div class="testimonial-column mobile-only" id="testimonial-col-mobile-wrap">
-        <div class="testimonial-fade top"></div>
-        <div class="testimonial-fade bottom"></div>
-        <div class="marquee-track" id="testimonial-col-mobile"></div>
+      <div class="tm-mobile">
+        <div class="tm-list" id="tm-list"></div>
+        <div class="tm-more-wrap">
+          <button type="button" class="tm-more" id="tm-more" aria-expanded="false">
+            <span id="tm-more-label">Show more</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
       <div class="testimonial-column hide-mobile" id="testimonial-col-1-wrap">
         <div class="testimonial-fade top"></div>
@@ -1810,21 +1846,21 @@ I've coordinated cross-functional teams and external partners, managed timelines
     requestAnimationFrame(tick);
   })();
 
-  // ---------- testimonials (vertical, always-on marquee) ----------
+  // ---------- testimonials (desktop: vertical marquee; phone: swipe carousel) ----------
   const RECOMMENDATIONS = [
+    { name: 'Piya Wadia', title: 'Director, Global Visual Effects Services, Netflix', quote: "Nikhitha was an absolute joy to work with. She's talented and determined. I loved to see Nikhitha extend beyond her role and support our design needs on the team. She's an asset and a team player. It was great to have her as part of my team." },
+    { name: 'Isha Nigam', title: 'Executive Producer at Netflix', quote: "I had the pleasure of managing Nikhitha, and I can confidently say she is an exceptional VFX Line Producer with a keen eye for detail and efficiency. She creates kickass dashboards that provide clear, actionable insights, making project tracking and decision-making incredibly efficient, and she thrives under pressure. I have no doubt she'll continue to achieve great things." },
+    { name: 'Sarvesh Amre', title: 'VFX Producer, NetFX · Netflix', quote: "Everyone who has worked with Nikhitha knows what a hardworking, dedicated, and skilled professional she is. No matter the challenge, she has always been someone who finds a solution. I had the immense pleasure of watching her grow far beyond the role she was initially hired for. She consistently pushed herself to improve, took on new challenges, and continued to raise the quality of her work. What truly stands out about Nikhitha is her willingness to support the people around her and contribute to the success of the entire team. Her dedication, problem-solving ability, and commitment to continuous growth make her an invaluable asset to any team. I have no doubt that she will continue to excel wherever her career takes her. It was an absolute pleasure working with her, and I sincerely hope our paths cross again in the future." },
+    { name: 'Mrunal Zode', title: 'VFX Producer, Netflix', quote: "She is one of the smartest people I ever got to work with in my entire career. She is full of energy, solution-oriented, always eager to try new tools and processes, an out-of-the-box thinker, and most important, she takes responsibility for her roles." },
     { name: 'Aniruddha Mukherjee', title: 'Director & Creative Head, Envision VFX', quote: "Nikhitha is an exceptional professional who brings together strong execution, analytical thinking, and excellent collaboration skills. She has a natural ability to simplify complex challenges, develop clear and actionable plans, and consistently deliver high-quality results. Her strong teamwork, clear communication, and proactive approach make projects more efficient and effective. She would be a valuable asset to any organization." },
+    { name: 'Salman Desai', title: 'Technology Systems & Operations Specialist, VFX (APAC), Netflix', quote: "I've had the pleasure of seeing Nikhitha's work firsthand, and her knack for streamlining the impossible is unmatched. Her transition from high-level VFX production to AI-driven operations management is a testament to her versatility and strategic thinking. She has a unique ability to look at a workflow, identify the friction points, and apply data-backed solutions that actually stick." },
     { name: 'Krunal Tadse', title: 'Roto Supervisor at Netflix', quote: "I loved working with Nikhitha during her time at NetFX-Netflix. She was totally on top of everything, super approachable, and incredibly supportive. No matter what department you were in, she was always ready to jump in and help in every way possible. She really understood the daily challenges on the floor and even created quick hack tools to make our daily production easier. It was awesome working with her, and I'd highly recommend her to anyone looking for a reliable, team-focused professional." },
     { name: 'Aarthi Mainkar', title: 'Facilities Coordinator at Netflix', quote: "I'd be happy to recommend Nikhitha. I had the opportunity to work with her in the same group, and she has always been a supportive, dependable, and collaborative colleague. She is approachable, helpful, and always willing to step in when the team needs support, and she is technically sound and a great problem solver. It was genuinely a pleasure working with Nikhitha, and I'm confident she'll continue to make a valuable impact wherever she works." },
-    { name: 'Piya Wadia', title: 'Director, Global Visual Effects Services, Netflix', quote: "Nikhitha was an absolute joy to work with. She's talented and determined. I loved to see Nikhitha extend beyond her role and support our design needs on the team. She's an asset and a team player. It was great to have her as part of my team." },
     { name: 'Chanakya Chander', title: 'VFX & Bidding Manager, NetFX · Netflix', quote: "I had the pleasure of working alongside Nikhitha, and she is quite simply a force of nature when it comes to execution. She has a rare ability to take complex tasks and break them down into actionable steps without ever losing sight of the goal. She's a true Google Sheets wizard; her data-oriented approach didn't just organize our workflows, it optimized them. Nikhitha would be a massive asset to any organization." },
-    { name: 'Salman Desai', title: 'Technology Systems & Operations Specialist, VFX (APAC), Netflix', quote: "I've had the pleasure of seeing Nikhitha's work firsthand, and her knack for streamlining the impossible is unmatched. Her transition from high-level VFX production to AI-driven operations management is a testament to her versatility and strategic thinking. She has a unique ability to look at a workflow, identify the friction points, and apply data-backed solutions that actually stick." },
     { name: 'Surender Gilla', title: 'VFX Line Producer, NetFX · Netflix', quote: "I really enjoyed working with her. She is extremely talented, highly dependable, and always focused on finding the right solution. She handles complex tasks with ease and is particularly strong at creating clear, well-structured sheets that bring order to challenging workflows. A great team player and a true problem solver." },
     { name: 'Nikita Agrawal', title: 'VFX Line Producer, NetFX · Netflix', quote: "I've had a great experience working with Nikhitha. She is exceptionally good at her work and consistently delivers high-quality results with a sharp and focused mindset. What truly sets her apart is her helping nature; she's always ready to teach, guide, and support others without hesitation. Highly curious about new technologies and quick to learn." },
-    { name: 'Mrunal Zode', title: 'VFX Production Manager', quote: "She is one of the smartest people I ever got to work with in my entire career. She is full of energy, solution-oriented, always eager to try new tools and processes, an out-of-the-box thinker, and most important, she takes responsibility for her roles." },
-    { name: 'Isha Nigam', title: 'Executive Producer at Netflix', quote: "I had the pleasure of managing Nikhitha, and I can confidently say she is an exceptional VFX Line Producer with a keen eye for detail and efficiency. She creates kickass dashboards that provide clear, actionable insights, making project tracking and decision-making incredibly efficient, and she thrives under pressure. I have no doubt she'll continue to achieve great things." },
     { name: 'Mukesh Joshi', title: 'VFX IO Manager, NetFX · Netflix', quote: "During my time at NetFX-Netflix, I had the pleasure of collaborating with Nikhitha on various cross-departmental projects. Her strong communication skills and deep understanding of production processes greatly enhanced the efficiency and effectiveness of our team's efforts. She's a standout colleague and asset to any organization." },
     { name: 'Lizna Keshwani', title: 'HR and Talent Acquisition Specialist, Anibrain', quote: "Nikhitha is one of the best talents I have ever come across. She leads by example, is always full of energy, and is the best at time management I've seen. Her curiosity to learn new things is remarkable, and her ability to work through a crisis and find new ways to hit targets was always inspiring." },
-    { name: 'Sarvesh Amre', title: 'VFX Producer, NetFX · Netflix', quote: "Everyone who has worked with Nikhitha knows what a hardworking, dedicated, and skilled professional she is. No matter the challenge, she has always been someone who finds a solution. I had the immense pleasure of watching her grow far beyond the role she was initially hired for. She consistently pushed herself to improve, took on new challenges, and continued to raise the quality of her work. What truly stands out about Nikhitha is her willingness to support the people around her and contribute to the success of the entire team. Her dedication, problem-solving ability, and commitment to continuous growth make her an invaluable asset to any team. I have no doubt that she will continue to excel wherever her career takes her. It was an absolute pleasure working with her, and I sincerely hope our paths cross again in the future." },
   ];
 
   const AVATAR_COLORS = ['#7C3AED', '#DB2777', '#2563EB', '#059669', '#D97706', '#DC2626'];
@@ -1902,7 +1938,26 @@ I've coordinated cross-functional teams and external partners, managed timelines
   const col2Items = RECOMMENDATIONS.slice(4, 8);
   const col3Items = RECOMMENDATIONS.slice(8);
 
-  const colMobileTrack = populateColumn('testimonial-col-mobile', RECOMMENDATIONS, 0);
+  // ---- phone layout: stacked rows, first few shown, button reveals rest ----
+  (function setupMobileTestimonials() {
+    const list = document.getElementById('tm-list');
+    const btn = document.getElementById('tm-more');
+    const label = document.getElementById('tm-more-label');
+    const INITIAL = 4;
+    const cards = RECOMMENDATIONS.map((rec, i) => {
+      const card = makeTestimonialCard(rec, i);
+      list.appendChild(card);
+      return card;
+    });
+    let expanded = false;
+    function render() {
+      cards.forEach((c, i) => { c.style.display = (expanded || i < INITIAL) ? '' : 'none'; });
+      btn.setAttribute('aria-expanded', String(expanded));
+      label.textContent = expanded ? 'Show less' : 'Show more';
+    }
+    btn.addEventListener('click', () => { expanded = !expanded; render(); });
+    render();
+  })();
   const col1Track = populateColumn('testimonial-col-1', col1Items, 0);
   const col2Track = populateColumn('testimonial-col-2', col2Items, 2);
   const col3Track = populateColumn('testimonial-col-3', col3Items, 4);
@@ -2004,7 +2059,6 @@ I've coordinated cross-functional teams and external partners, managed timelines
     requestAnimationFrame(drift);
   }
 
-  setupMarqueeColumn(colMobileTrack, 'up', 90);
   setupMarqueeColumn(col1Track, 'up', 32);
   setupMarqueeColumn(col2Track, 'down', 38);
   setupMarqueeColumn(col3Track, 'up', 30);
@@ -2280,7 +2334,7 @@ I've coordinated cross-functional teams and external partners, managed timelines
   ];
 
   const skillsList = document.getElementById('skills-list');
-  let activeSkillIndex = 1;
+  let activeSkillIndex = 0;
 
   function renderSkills() {
     skillsList.innerHTML = '';
